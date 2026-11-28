@@ -13,6 +13,8 @@ import cv2
 import numpy as np
 
 from gestures import GestureLatch, classify_gesture
+from gestureflow import GestureFlow
+
 
 ROOT = Path(__file__).resolve().parent
 MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
@@ -195,9 +197,12 @@ def run(argv=None):
             cv2.namedWindow("Hand Tracking", cv2.WINDOW_NORMAL)
             cv2.resizeWindow("Hand Tracking", 1280, 720)
             tracks = HandTracks()
+            flow = GestureFlow()
+          
+
             last_timestamp, fps = -1, 0.0
             previous = time.perf_counter()
-            print("Press Q or Escape to quit.")
+            print("Press M to toggle GestureFlow. Press Q or Escape to quit.")
 
             while True:
                 ok, original = camera.read()
@@ -216,6 +221,12 @@ def run(argv=None):
                 points = [np.array([(p.x, p.y, p.z) for p in hand])
                           for hand in result.hand_landmarks]
                 states = tracks.update(points, captured)
+                # GestureFlow controller (call exactly once per frame)
+                if states:
+                    flow.update(states[0].points, width, height)
+                else:
+                    flow.update(None, width, height)
+
                 frame = cv2.flip(original, 1)
                 for i, state in enumerate(states):
                     world = [(p.x, p.y, p.z) for p in result.hand_world_landmarks[i]]
@@ -229,11 +240,18 @@ def run(argv=None):
                 fps = current_fps if fps == 0 else 0.9 * fps + 0.1 * current_fps
                 previous = now
                 chip(frame, "HAND TRACKING", 20, 20)
+                mouse_status = "GESTUREFLOW: ON" if flow.enabled else "GESTUREFLOW: OFF"
+                chip(frame, mouse_status, 20, 65)
+                chip(frame, "M TOGGLE / Q EXIT", 20, 110)
                 chip(frame, f"{fps:04.1f} FPS", width - 146, 20, scale=0.48)
                 chip(frame, f"{len(states):02d} HANDS  /  Q TO EXIT", 20, height - 52, scale=0.44)
                 cv2.imshow("Hand Tracking", frame)
-                if cv2.waitKey(1) & 0xFF in (ord("q"), ord("Q"), 27):
+                key = cv2.waitKey(1) & 0xFF
+                if key in (ord("q"), ord("Q"), 27):
                     break
+
+                if key in (ord("m"), ord("M")):
+                    flow.toggle()
                 if cv2.getWindowProperty("Hand Tracking", cv2.WND_PROP_VISIBLE) < 1:
                     break
         return 0
