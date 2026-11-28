@@ -1,36 +1,50 @@
-# Hand tracking
+# Hand Tracking Model
 
-Live hand landmarks, skeletons, and Open palm, Closed fist, Peace sign, and OK sign labels. Uses MediaPipe's pretrained Hand Landmarker and geometric gesture rules.
+A real-time computer vision project that detects and tracks hand landmarks using **MediaPipe Hand Landmarker**. The application visualizes hand landmarks, draws the hand skeleton, and recognizes basic hand gestures using geometric rules.
 
-## Run
+## Overview
 
-Use Python 3.12. From this folder:
+This project demonstrates real-time hand tracking and gesture recognition through a webcam. It uses MediaPipe's pretrained Hand Landmarker model to identify hand landmarks and applies geometric calculations to classify gestures. The system is designed to provide a lightweight and interactive foundation for exploring computer vision and human-computer interaction.
 
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python hand_tracking.py
-```
+## Features
 
-Or double-click `Start.command` on macOS after installing the dependencies.
+- **Real-Time Hand Tracking** — Detects and tracks hand landmarks from webcam input.
+- **21 Hand Landmarks** — Identifies key points across the palm and fingers.
+- **Hand Skeleton Visualization** — Displays connections between detected landmarks.
+- **Gesture Recognition** — Recognizes common hand gestures:
+  - Open Palm
+  - Closed Fist
+  - Peace Sign
+  - OK Sign
+- **Gesture Stabilization** — Reduces inconsistent gesture labels during movement.
+- **Camera Selection** — Supports selecting different camera devices.
+- **Self-Test Mode** — Runs a model check without requiring webcam access.
+- **Regression Tests** — Includes camera-independent tests for core functionality.
 
-Press Q or Escape to quit. Use `--camera 1` to select another camera. Allow camera access for your terminal app if prompted.
+## Tech Stack
 
-## Files
+| Technology | Purpose |
+| :--- | :--- |
+| **Python** | Core application |
+| **MediaPipe** | Hand landmark detection |
+| **OpenCV** | Webcam input and visualization |
+| **NumPy** | Numerical operations |
+| **Geometric Rules** | Gesture classification |
 
-- `hand_tracking.py`: model loading, camera loop, tracking, and drawing.
-- `gestures.py`: gesture rules and label stabilization.
-- `models/hand_landmarker.task`: pretrained model, downloaded automatically if missing.
-- `requirements.txt`: dependencies.
-- `Start.command`: macOS launcher.
-- `tests/`: camera-free regression checks.
+## Project Structure
 
-## Check
-
-```bash
-python hand_tracking.py --self-test
-python -m unittest discover -s tests -v
-```
-
-The self-test runs the real model on a blank frame without opening the camera. Live responsiveness and gesture accuracy still need a webcam check. The app requests 1280×720 at 30 FPS and limits inference images to 640 pixels wide; actual FPS depends on your hardware. Occlusion and unusual poses can cause recognition errors.
+```text
+hand-tracking-model/
+│
+├── tests/
+│   └──                     # Regression tests
+│
+├── models/
+│   └── hand_landmarker.task
+│
+├── hand_tracking.py        # Main tracking application
+├── gestures.py             # Gesture classification
+├── requirements.txt        # Python dependencies
+├── Start.command           # macOS launcher
+├── .gitignore
+└── README.md
